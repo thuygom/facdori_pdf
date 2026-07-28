@@ -1,0 +1,704 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont[
+  Path=../tmp/pdfs/manual-fonts/,
+  Extension=.ttf,
+  UprightFont=malgun,
+  BoldFont=malgunbd
+]{malgun}
+\setsansfont[
+  Path=../tmp/pdfs/manual-fonts/,
+  Extension=.ttf,
+  UprightFont=malgun,
+  BoldFont=malgunbd
+]{malgun}
+\setmonofont[
+  Path=../tmp/pdfs/manual-fonts/,
+  Extension=.ttf,
+  UprightFont=consola,
+  BoldFont=consolab
+]{consola}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 1pt
+
+\usepackage[a4paper,top=21mm,bottom=20mm,left=19mm,right=19mm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{ragged2e}
+
+\definecolor{Ink}{HTML}{172033}
+\definecolor{Slate}{HTML}{596579}
+\definecolor{Line}{HTML}{DDE3EC}
+\definecolor{Paper}{HTML}{F6F8FC}
+\definecolor{Blue}{HTML}{2563EB}
+\definecolor{BlueDark}{HTML}{173B8F}
+\definecolor{BluePale}{HTML}{EFF6FF}
+\definecolor{Cyan}{HTML}{0EA5E9}
+\definecolor{Green}{HTML}{16A34A}
+\definecolor{GreenPale}{HTML}{ECFDF3}
+\definecolor{Amber}{HTML}{D97706}
+\definecolor{AmberPale}{HTML}{FFF7E6}
+\definecolor{Red}{HTML}{DC2626}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=BlueDark,
+  urlcolor=Blue,
+  pdftitle={PDF 구조 추출기 사용자 안내서},
+  pdfauthor={PDF 구조 추출기 프로젝트},
+  pdfsubject={Windows 설치, 실행, PDF 분석 및 표 내보내기 안내},
+  pdfkeywords={PDF, 표 추출, OpenDataLoader, pdf-inspector, Streamlit, Windows}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\setlist[itemize]{leftmargin=5mm,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{Ink}}
+  {}{0pt}{}
+  [\vspace{2pt}\color{Blue}\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{Ink}}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{2pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{empty}
+\AddToHook{shipout/foreground}{
+  \ifnum\value{page}>1\relax
+    \begin{tikzpicture}[remember picture,overlay]
+      \draw[Line,line width=0.4pt]
+        ([xshift=19mm,yshift=-17mm]current page.north west) --
+        ([xshift=-19mm,yshift=-17mm]current page.north east);
+      \node[
+        anchor=east,
+        text=Slate,
+        font=\footnotesize
+      ] at ([xshift=-19mm,yshift=9.5mm]current page.south east)
+        {\thepage\ /\ \pageref*{LastPage}};
+    \end{tikzpicture}
+  \fi
+}
+
+\newcommand{\kbd}[1]{%
+  \tcbox[
+    on line,
+    boxrule=0.4pt,
+    arc=2pt,
+    colback=white,
+    colframe=Line,
+    left=3pt,right=3pt,top=1pt,bottom=1pt
+  ]{\small\ttfamily #1}%
+}
+
+\lstdefinestyle{powershell}{
+  basicstyle=\ttfamily\small\color{Ink},
+  backgroundcolor=\color{Ink!4},
+  frame=single,
+  rulecolor=\color{Line},
+  frameround=tttt,
+  xleftmargin=5pt,
+  xrightmargin=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  literate={\\}{{\textbackslash}}1
+}
+
+\newtcolorbox{infobox}[1][]{
+  enhanced,
+  breakable,
+  colback=BluePale,
+  colframe=Blue!35,
+  boxrule=0.5pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=3mm,bottom=3mm,
+  borderline west={2.5pt}{0pt}{Blue},
+  #1
+}
+\newtcolorbox{tipbox}[1][]{
+  enhanced,
+  breakable,
+  colback=GreenPale,
+  colframe=Green!35,
+  boxrule=0.5pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=3mm,bottom=3mm,
+  borderline west={2.5pt}{0pt}{Green},
+  #1
+}
+\newtcolorbox{warnbox}[1][]{
+  enhanced,
+  breakable,
+  colback=AmberPale,
+  colframe=Amber!40,
+  boxrule=0.5pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=3mm,bottom=3mm,
+  borderline west={2.5pt}{0pt}{Amber},
+  #1
+}
+\newtcolorbox{stepbox}[1]{
+  enhanced,
+  colback=white,
+  colframe=Line,
+  boxrule=0.6pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=3mm,bottom=3mm,
+  title={#1},
+  coltitle=Ink,
+  fonttitle=\bfseries,
+  attach boxed title to top left={xshift=3mm,yshift=-2mm},
+  boxed title style={
+    colback=BluePale,
+    colframe=Blue!25,
+    boxrule=0.5pt,
+    arc=2mm
+  }
+}
+
+\newcommand{\numcircle}[1]{%
+  \tikz[baseline=(char.base)]{
+    \node[
+      shape=circle,
+      fill=Blue,
+      text=white,
+      minimum size=5.5mm,
+      inner sep=0pt,
+      font=\small\bfseries
+    ] (char) {#1};
+  }%
+}
+
+\begin{document}
+
+% Cover
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Ink] (current page.south west) rectangle (current page.north east);
+  \fill[Blue] (current page.north west) rectangle
+    ([yshift=-20mm]current page.north east);
+  \fill[BlueDark]
+    ([xshift=-62mm,yshift=-18mm]current page.north east) circle (63mm);
+  \fill[Cyan,opacity=.24]
+    ([xshift=12mm,yshift=18mm]current page.south west) circle (52mm);
+  \draw[white,opacity=.10,line width=0.7pt,step=12mm]
+    ([xshift=105mm,yshift=20mm]current page.south west) grid
+    ([xshift=-12mm,yshift=-25mm]current page.north east);
+\end{tikzpicture}
+
+\vspace*{33mm}
+{\color{Cyan}\bfseries\large LOCAL DOCUMENT TOOL}\\[5mm]
+{\color{white}\fontsize{29}{35}\selectfont\bfseries PDF 구조 추출기}\\[3mm]
+{\color{white}\fontsize{18}{24}\selectfont 사용자 안내서}
+
+\vspace{13mm}
+\begin{minipage}{0.79\textwidth}
+  {\color{white!78}\large
+  PDF에서 한국어 텍스트와 표를 빠르게 추출하고,\\
+  Markdown · JSON · CSV · Excel로 저장하는 방법}
+\end{minipage}
+
+\vfill
+\begin{tikzpicture}
+  \node[
+    fill=white,
+    rounded corners=3mm,
+    inner xsep=7mm,
+    inner ysep=4mm,
+    text=Ink,
+    text width=135mm
+  ] {
+    \textbf{\color{Blue}대상}\quad Windows 10/11 사용자 · 비개발 부서\\[1mm]
+    \textbf{\color{Blue}방식}\quad PC 안에서 처리하는 로컬 Streamlit 앱\\[1mm]
+    \textbf{\color{Blue}문서 버전}\quad 1.0 · 2026년 7월
+  };
+\end{tikzpicture}
+\vspace{8mm}
+
+{\color{white!55}\small 사내 배포용 · 문서와 함께 프로젝트 폴더를 전달해 주세요.}
+
+\newpage
+
+\section{1. 가장 빠른 시작}
+
+\begin{infobox}
+\textbf{처음 한 번만 설치하면, 다음부터는 실행 명령 한 줄이면 됩니다.}
+PDF는 기본 설정에서 외부 서버로 전송되지 않고 이 PC 안에서 처리됩니다.
+\end{infobox}
+
+\subsection{이미 설치가 끝난 PC}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=7mm,
+  every node/.style={font=\small},
+  flow/.style={
+    draw=Line,
+    fill=white,
+    rounded corners=3mm,
+    minimum width=42mm,
+    minimum height=15mm,
+    align=center
+  }
+]
+  \node[flow] (folder) {\textbf{1. 프로젝트 폴더 열기}\\PowerShell 실행};
+  \node[flow,right=of folder] (run) {\textbf{2. 앱 실행}\\\texttt{.\textbackslash scripts\textbackslash run.ps1}};
+  \node[flow,right=of run] (web) {\textbf{3. 브라우저 접속}\\\texttt{localhost:8501}};
+  \draw[-{Latex[length=2.5mm]},thick,Blue] (folder) -- (run);
+  \draw[-{Latex[length=2.5mm]},thick,Blue] (run) -- (web);
+\end{tikzpicture}
+\end{center}
+
+\begin{lstlisting}[style=powershell]
+.\scripts\run.ps1
+\end{lstlisting}
+
+브라우저가 자동으로 열리지 않으면 주소창에 아래 주소를 입력합니다.
+
+\begin{center}
+\tcbox[
+  colback=Ink,
+  colframe=Ink,
+  coltext=white,
+  arc=3mm,
+  boxrule=0pt,
+  left=9mm,right=9mm,top=3mm,bottom=3mm
+]{\large\ttfamily http://localhost:8501}
+\end{center}
+
+\subsection{종료하는 방법}
+
+앱을 실행한 PowerShell 창에서 \kbd{Ctrl+C}를 누릅니다.
+창을 그냥 닫아도 종료되지만, 작업 중인 분석이 있다면 완료 후 종료하는 편이 안전합니다.
+
+\begin{tipbox}
+\textbf{매번 \texttt{uv sync}를 할 필요는 없습니다.}
+처음 설치했을 때, 또는 프로젝트가 업데이트되어 \texttt{uv.lock}이 바뀌었을 때만
+\texttt{uv sync}를 실행하면 됩니다.
+\end{tipbox}
+
+\subsection{준비물}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{48mm} X}
+\toprule
+준비물 & 설명 \\
+\midrule
+프로젝트 폴더 & \texttt{app.py}, \texttt{uv.lock}, \texttt{scripts} 폴더가 들어 있는 전체 폴더 \\
+인터넷 연결 & 최초 설치 및 패키지 다운로드에만 필요 \\
+브라우저 & Chrome, Edge 등 최신 브라우저 \\
+권장 여유 공간 & 일반 모드 약 1GB, 한국어 스캔 OCR 추가 시 1--2GB 이상 \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+
+\section{2. 최초 설치 - Windows}
+
+\subsection{프로젝트 폴더에서 PowerShell 열기}
+
+\begin{enumerate}
+  \item 파일 탐색기에서 전달받은 프로젝트 폴더를 엽니다.
+  \item 폴더 안 빈 곳을 마우스 오른쪽 버튼으로 클릭합니다.
+  \item \textbf{터미널에서 열기} 또는 \textbf{PowerShell 창 열기}를 선택합니다.
+\end{enumerate}
+
+\begin{warnbox}
+\textbf{회사 보안 정책으로 설치가 차단될 수 있습니다.}
+이 경우 임의로 우회하지 말고 사내 IT 담당자에게 Python 3.12, Java 17,
+uv 설치를 요청해 주세요.
+\end{warnbox}
+
+\subsection{필수 프로그램 설치}
+
+아래 세 줄을 PowerShell에 한 줄씩 붙여 넣습니다.
+
+\begin{lstlisting}[style=powershell]
+winget install -e --id Python.Python.3.12
+winget install -e --id EclipseAdoptium.Temurin.17.JDK
+winget install -e --id astral-sh.uv
+\end{lstlisting}
+
+설치가 끝나면 \textbf{PowerShell 창을 닫고 새로 엽니다}. 새 창에서 아래 명령으로
+설치 여부를 확인합니다.
+
+\begin{lstlisting}[style=powershell]
+python --version
+java -version
+uv --version
+\end{lstlisting}
+
+\subsection{앱 패키지 준비}
+
+프로젝트 폴더에서 다음 명령을 실행합니다.
+
+\begin{lstlisting}[style=powershell]
+uv sync
+\end{lstlisting}
+
+\texttt{uv sync}는 프로젝트 전용 \texttt{.venv} 환경을 만들고,
+검증된 버전의 라이브러리를 자동으로 설치합니다. 완료 후 앱을 실행합니다.
+
+\begin{lstlisting}[style=powershell]
+.\scripts\run.ps1
+\end{lstlisting}
+
+\begin{tipbox}
+\textbf{정상 설치 확인 기준}
+앱 첫 화면 상단에 \textcolor{Green}{●} pdf-inspector 준비됨,
+\textcolor{Green}{●} OpenDataLoader 준비됨,
+\textcolor{Green}{●} Java 준비됨이 모두 표시됩니다.
+\end{tipbox}
+
+\subsection{한눈에 보는 설치 흐름}
+
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{10mm} >{\bfseries}p{34mm} X}
+\toprule
+단계 & 실행 내용 & 완료 기준 \\
+\midrule
+\numcircle{1} & 필수 프로그램 & \texttt{python}, \texttt{java}, \texttt{uv} 버전이 표시됨 \\
+\numcircle{2} & \texttt{uv sync} & 오류 없이 패키지 설치가 끝남 \\
+\numcircle{3} & \texttt{run.ps1} & \texttt{localhost:8501} 주소가 표시됨 \\
+\numcircle{4} & 브라우저 접속 & PDF 구조 추출기 첫 화면이 보임 \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+
+\section{3. PDF 분석하기}
+
+\subsection{처리 방식 선택}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{28mm} >{\centering\arraybackslash}p{24mm} X}
+\toprule
+방식 & 추천도 & 언제 사용하나요? \\
+\midrule
+\color{Blue}자동 (권장) & \textcolor{Green}{가장 권장} &
+먼저 빠르게 검사한 뒤 표, 다단 구성, 스캔 가능성이 있는 문서만 구조 분석합니다.
+대부분의 업무 문서는 이 설정이면 충분합니다. \\
+초고속 & 빠름 &
+선택 가능한 텍스트가 있는 단순 PDF를 가장 빠르게 Markdown으로 만들 때 사용합니다. \\
+구조 우선 & 정확성 우선 &
+표의 행과 열, 페이지 좌표, 구조화 JSON이 꼭 필요할 때 사용합니다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{기본 분석 순서}
+
+\begin{stepbox}{\numcircle{1}\quad PDF 선택}
+\textbf{분석할 PDF를 놓아주세요} 영역에 파일을 끌어 놓거나
+\textbf{Upload} 버튼을 누릅니다. 테스트용이라면 아래 샘플 목록을 사용할 수 있습니다.
+\end{stepbox}
+
+\begin{stepbox}{\numcircle{2}\quad 설정 확인}
+처음에는 \textbf{자동 (권장)}, \textbf{선 + 정렬 군집 (권장)},
+\textbf{처리 스레드 4}를 그대로 사용하세요.
+\end{stepbox}
+
+\begin{stepbox}{\numcircle{3}\quad 분석 시작}
+\textbf{PDF 분석 시작} 버튼을 누릅니다. 파일 크기와 페이지 수에 따라 수 초에서
+수 분이 걸릴 수 있습니다.
+\end{stepbox}
+
+\begin{stepbox}{\numcircle{4}\quad 결과 확인}
+처리 시간, 페이지 수, 문서 유형, 추출된 표 개수를 확인한 뒤
+표 또는 Markdown 내용을 검토합니다.
+\end{stepbox}
+
+\subsection{고급 설정은 언제 바꾸나요?}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{39mm} X}
+\toprule
+설정 & 사용 기준 \\
+\midrule
+선 + 정렬 군집 & 선이 없거나 일부만 있는 표까지 찾고 싶을 때. 기본 권장값입니다. \\
+테두리 선 중심 & 모든 셀에 명확한 테두리가 있는 단순 표에서 사용합니다. \\
+처리 스레드 & 기본값 4 권장. PC가 느리면 1--2, 여유가 있으면 4--8을 사용합니다. \\
+원본 줄바꿈 유지 & 문단보다 원본 행 단위가 중요한 양식이나 코드 문서에서 사용합니다. \\
+PDF 태그 구조 우선 & 접근성 태그가 잘 작성된 공식 문서에서만 사용합니다. \\
+\bottomrule
+\end{tabularx}
+
+\begin{warnbox}
+\textbf{암호가 걸렸거나 손상된 PDF는 분석되지 않을 수 있습니다.}
+먼저 일반 PDF 뷰어에서 파일이 정상적으로 열리는지 확인해 주세요.
+\end{warnbox}
+
+\newpage
+
+\section{4. 결과 확인과 파일 저장}
+
+\subsection{결과 화면 읽는 법}
+
+\begin{center}
+\begin{tikzpicture}[
+  card/.style={
+    draw=Line,
+    fill=white,
+    rounded corners=3mm,
+    minimum width=37mm,
+    minimum height=22mm,
+    align=left,
+    inner sep=4mm
+  }
+]
+  \node[card] (time) {\textcolor{Slate}{\small 처리 시간}\\[1mm]\textbf{\Large 1.07초}};
+  \node[card,right=4mm of time] (pages) {\textcolor{Slate}{\small 페이지}\\[1mm]\textbf{\Large 5}};
+  \node[card,right=4mm of pages] (type) {\textcolor{Slate}{\small 문서 유형}\\[1mm]\textbf{\large 텍스트 PDF}};
+  \node[card,right=4mm of type] (tables) {\textcolor{Slate}{\small 추출된 표}\\[1mm]\textbf{\Large 3개}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{사용 엔진}에는 실제 처리 경로가 표시됩니다.
+\texttt{pdf-inspector -> OpenDataLoader}라면 빠른 검사 후 구조 분석까지 수행했다는 뜻입니다.
+
+\subsection{결과 탭}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{24mm} X}
+\toprule
+탭 & 확인할 내용 \\
+\midrule
+표 & 추출된 표를 행과 열 형태로 확인하고 개별 CSV를 저장합니다. \\
+Markdown & 제목, 문단, 목록, 표가 정리된 문서를 미리 보거나 원문으로 확인합니다. \\
+구조화 JSON & 페이지 번호, 요소 종류, 표 구조, 좌표 등 개발·연계용 데이터를 확인합니다. \\
+진단 & OCR 필요 페이지, 표 감지 페이지, 다단 구성, 글꼴 인코딩 문제를 확인합니다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{다운로드 버튼}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{48mm} X}
+\toprule
+버튼 & 포함 내용 \\
+\midrule
+결과 전체 ZIP & Markdown, 메타데이터, 구조화 JSON, 모든 표 CSV, Excel을 한 번에 저장 \\
+모든 표 Excel & 감지된 모든 표를 각 시트로 나눈 \texttt{.xlsx} 파일 \\
+CSV 내려받기 & 현재 선택한 표 하나를 UTF-8 CSV로 저장 \\
+Markdown 내려받기 & 문서 전체를 \texttt{.md} 파일로 저장 \\
+JSON 내려받기 & OpenDataLoader 구조 분석 결과를 \texttt{.json}으로 저장 \\
+\bottomrule
+\end{tabularx}
+
+\begin{infobox}
+\textbf{표의 첫 행을 열 이름으로 사용}
+스위치가 켜져 있으면 표의 첫 줄이 Excel과 CSV의 열 제목이 됩니다.
+첫 줄도 실제 데이터인 표라면 스위치를 끈 뒤 다운로드하세요.
+\end{infobox}
+
+\subsection{권장 검토 절차}
+
+\begin{enumerate}
+  \item 원본 PDF의 표 제목과 앱의 페이지 번호가 맞는지 확인합니다.
+  \item 첫 행, 마지막 행, 병합 셀, 숫자 단위가 올바른지 확인합니다.
+  \item 중요 업무 자료는 Excel 저장 후 원본과 한 번 더 대조합니다.
+  \item 검토가 끝난 결과 파일만 다른 사람에게 전달합니다.
+\end{enumerate}
+
+\newpage
+
+\section{5. 한국어 스캔 PDF와 복잡한 표}
+
+\subsection{스캔 PDF인지 확인하는 가장 쉬운 방법}
+
+PDF 뷰어에서 글자를 마우스로 드래그해 선택해 보세요.
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{34mm} X}
+\toprule
+상태 & 권장 처리 \\
+\midrule
+글자 선택 가능 & 일반 디지털 PDF입니다. 자동 모드로 먼저 분석합니다. \\
+글자 선택 불가 & 이미지 스캔 PDF일 가능성이 높습니다. Hybrid OCR을 사용합니다. \\
+일부 페이지만 불가 & 혼합 PDF입니다. 자동 모드 진단에서 OCR 필요 페이지를 확인합니다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Hybrid OCR 최초 준비}
+
+한 번만 실행합니다. 모델 다운로드 때문에 시간이 걸릴 수 있습니다.
+
+\begin{lstlisting}[style=powershell]
+uv sync --extra hybrid
+\end{lstlisting}
+
+\subsection{한국어 OCR 실행}
+
+\textbf{PowerShell 창을 두 개} 사용합니다.
+
+\begin{stepbox}{창 1 - 한국어 OCR 서버}
+\begin{lstlisting}[style=powershell]
+.\scripts\start-hybrid-ocr.ps1
+\end{lstlisting}
+이 창은 분석하는 동안 계속 열어 둡니다.
+\end{stepbox}
+
+\begin{stepbox}{창 2 - PDF 구조 추출기}
+\begin{lstlisting}[style=powershell]
+.\scripts\run.ps1
+\end{lstlisting}
+앱 왼쪽 메뉴에서 \textbf{Hybrid 백엔드 사용}을 켠 뒤 PDF를 분석합니다.
+\end{stepbox}
+
+한국어 OCR 서버는 \texttt{ko,en} 언어 조합으로 실행됩니다.
+한글 문서 안의 영문 약어와 숫자도 함께 인식할 수 있습니다.
+
+\begin{warnbox}
+\textbf{Hybrid OCR은 일반 모드보다 느립니다.}
+약 1--2GB의 모델 저장 공간과 2--4GB의 메모리를 추가로 사용할 수 있습니다.
+이미 글자가 선택되는 PDF에는 불필요하게 켜지 않는 편이 좋습니다.
+\end{warnbox}
+
+\subsection{표가 잘 안 잡힐 때}
+
+\begin{enumerate}
+  \item \textbf{표 감지 방식}을 \textbf{선 + 정렬 군집}으로 설정합니다.
+  \item \textbf{처리 방식}을 \textbf{구조 우선}으로 바꿉니다.
+  \item 스캔 문서라면 Hybrid 백엔드를 켭니다.
+  \item 그래도 결과가 이상하면 원본 해상도와 기울기, 흐린 글자를 확인합니다.
+\end{enumerate}
+
+\newpage
+
+\section{6. 보안, 보관, 전달 원칙}
+
+\subsection{문서는 어디에서 처리되나요?}
+
+\begin{tipbox}
+\textbf{기본 모드와 로컬 Hybrid 모드는 모두 이 PC 안에서 처리됩니다.}
+PDF 원문을 외부 AI API나 클라우드 분석 서비스로 전송하지 않습니다.
+단, 최초 설치 시 프로그램과 OCR 모델을 내려받기 위한 인터넷 연결은 사용합니다.
+\end{tipbox}
+
+\subsection{민감한 문서 사용 시}
+
+\begin{itemize}
+  \item 회사의 문서 등급과 저장·반출 정책을 먼저 따릅니다.
+  \item 공용 PC에서는 결과 ZIP, Excel, CSV가 다운로드 폴더에 남지 않도록 확인합니다.
+  \item 오류 문의 시 원본 PDF를 임의로 첨부하지 말고, 공유 허가를 먼저 확인합니다.
+  \item 필요 없는 결과 파일은 업무 규정에 맞게 삭제합니다.
+\end{itemize}
+
+\subsection{다른 부서에 전달할 항목}
+
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{12mm} >{\bfseries}p{42mm} X}
+\toprule
+확인 & 전달 항목 & 설명 \\
+\midrule
+\(\square\) & 프로젝트 전체 폴더 & 일부 파일만 복사하면 실행되지 않을 수 있습니다. \\
+\(\square\) & 이 사용자 안내서 PDF & 설치, 실행, 결과 저장, 문제 해결 절차가 포함됩니다. \\
+\(\square\) & 테스트용 비민감 PDF & 필요할 때만 전달합니다. 실제 업무 문서는 제외합니다. \\
+\(\square\) & 담당자 연락 경로 & 사내 메신저, 메일 또는 요청 채널을 적어 둡니다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{업데이트를 받았을 때}
+
+기존 작업 결과를 별도 보관한 뒤 새 프로젝트 폴더를 사용합니다.
+새 폴더에서 다음 명령을 한 번 실행하면 잠금 파일 기준으로 환경이 갱신됩니다.
+
+\begin{lstlisting}[style=powershell]
+uv sync
+\end{lstlisting}
+
+\begin{infobox}
+\textbf{프로젝트 폴더 안의 \texttt{pdf} 폴더}
+앱의 샘플 선택 메뉴에 표시되는 테스트 문서 폴더입니다.
+업무상 민감한 PDF를 공용 배포 폴더에 넣지 않는 것을 권장합니다.
+\end{infobox}
+
+\newpage
+
+\section{7. 문제 해결}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{41mm} X}
+\toprule
+증상 & 해결 방법 \\
+\midrule
+\texttt{uv} 명령을 찾지 못함 &
+PowerShell을 완전히 닫고 새로 연 뒤 \texttt{uv --version}을 실행합니다.
+계속 안 되면 uv를 다시 설치합니다. \\
+\addlinespace
+\texttt{java} 명령을 찾지 못함 &
+새 PowerShell에서 \texttt{java -version}을 확인합니다.
+Java 설치 직후에는 창을 다시 열어야 환경 변수가 반영됩니다. \\
+\addlinespace
+\texttt{.ps1} 실행이 차단됨 &
+\texttt{powershell -ExecutionPolicy Bypass -File
+.\textbackslash scripts\textbackslash run.ps1}로 실행합니다.
+현재 실행에만 우회 설정이 적용되며 시스템 정책은 변경하지 않습니다. \\
+\addlinespace
+브라우저가 열리지 않음 &
+PowerShell에 오류가 없는지 확인하고 주소창에
+\texttt{http://localhost:8501}을 직접 입력합니다. \\
+\addlinespace
+8501 포트를 사용할 수 없음 &
+이전에 실행한 앱의 PowerShell 창을 찾아 \kbd{Ctrl+C}로 종료한 뒤 다시 실행합니다. \\
+\addlinespace
+표가 0개로 표시됨 &
+선 + 정렬 군집, 구조 우선 순서로 다시 시도합니다.
+스캔 문서라면 Hybrid OCR을 사용합니다. \\
+\addlinespace
+한글이 비거나 깨짐 &
+진단 탭에서 OCR 필요 페이지와 글꼴 인코딩 문제를 확인합니다.
+스캔 PDF는 한국어 Hybrid OCR로 다시 처리합니다. \\
+\addlinespace
+첫 실행이 매우 느림 &
+패키지나 OCR 모델을 처음 내려받는 중일 수 있습니다.
+다운로드가 끝날 때까지 PowerShell 창을 닫지 마세요. \\
+\addlinespace
+분석 중 오류가 발생함 &
+PDF가 일반 뷰어에서 열리는지, 암호가 없는지, 로컬 디스크에 복사해도 같은지 확인합니다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{문의할 때 함께 알려 주세요}
+
+\begin{itemize}
+  \item 오류 화면 또는 PowerShell 마지막 10줄
+  \item Windows 버전과 앱 실행 방식
+  \item 사용한 처리 방식: 자동 / 초고속 / 구조 우선
+  \item 문서 유형: 텍스트 PDF / 스캔 PDF / 혼합 PDF
+  \item 페이지 수와 문제가 난 페이지 번호
+\end{itemize}
+
+\begin{warnbox}
+\textbf{원본 문서 첨부 주의}
+오류 문의에 PDF 원문이 꼭 필요한 것은 아닙니다.
+민감 정보가 있는 문서는 공유 허가를 받기 전까지 첨부하지 마세요.
+\end{warnbox}
+
+\subsection{명령어 빠른 참조}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{44mm} X}
+\toprule
+목적 & 명령 \\
+\midrule
+일반 설치/업데이트 & \texttt{uv sync} \\
+앱 실행 & \texttt{.\textbackslash scripts\textbackslash run.ps1} \\
+앱 접속 & \texttt{http://localhost:8501} \\
+앱 종료 & \kbd{Ctrl+C} \\
+한국어 OCR 설치 & \texttt{uv sync --extra hybrid} \\
+한국어 OCR 서버 & \texttt{.\textbackslash scripts\textbackslash start-hybrid-ocr.ps1} \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

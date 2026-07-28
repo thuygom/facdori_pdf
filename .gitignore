@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Generated runtime artifacts. Keep only the distributed user manual.
+output/*
+!output/pdf/
+output/pdf/*
+!output/pdf/user-manual.pdf
+tmp/
+
+# Local PDFs may contain private or copyrighted material.
+# Only the synthetic public sample is tracked.
+pdf/*
+!pdf/sample_korean_table.pdf

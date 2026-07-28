@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    ports:
+      - "8501:8501"
+    environment:
+      ODL_HYBRID_URL: http://ocr:5002
+    volumes:
+      - ./pdf:/app/pdf:ro
+    restart: unless-stopped
+
+  ocr:
+    profiles: ["ocr"]
+    build:
+      context: .
+      target: hybrid
+    ports:
+      - "5002:5002"
+    volumes:
+      - odl-model-cache:/root/.cache
+    restart: unless-stopped
+
+volumes:
+  odl-model-cache:
