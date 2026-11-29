@@ -1,8 +1,12 @@
 # PDF 구조 추출기
 
-`pdf-inspector`로 PDF를 빠르게 검사하고, 표나 복잡한 레이아웃이 감지되면
-`OpenDataLoader PDF`로 구조화 JSON과 표를 만드는 로컬 Streamlit 앱입니다.
-한국어 UI와 한국어 OCR 선택 기능을 제공하며 기본 실행에는 GPU가 필요하지 않습니다.
+![PDF 지면에 인쇄된 표가 종이에서 분리되어 행과 열이 보이는 시트로 펼쳐지는 모습](docs/figures/pdf-to-table.webp)
+
+한국어 PDF에서 본문과 표를 꺼내는 로컬 Streamlit 앱입니다. 자동 모드는 먼저 `pdf-inspector`로 문서를 읽고, 표나 다단 편집 등 복잡한 구조가 있으면 OpenDataLoader PDF로 분석합니다. 디지털 문서는 기본 설치로 처리하고, 스캔 문서에는 한국어 OCR을 추가할 수 있습니다.
+
+[빠른 시작](#빠른-시작) · [합성 예제 PDF](pdf/sample_korean_table.pdf) · [사용자 안내서 PDF](output/pdf/user-manual.pdf)
+
+앱을 열면 샘플 목록에서 **sample_korean_table.pdf**를 고르고 **PDF 분석 시작**을 누르세요. **표** 탭에서 인식된 행과 열을 원본과 대조한 뒤, 원하는 표만 CSV로 받거나 **모든 표 Excel**로 한꺼번에 저장할 수 있습니다.
 
 ## 주요 기능
 
